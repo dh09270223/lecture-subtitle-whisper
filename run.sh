@@ -25,8 +25,7 @@ python make_sub.py "$audio" "${base}_hint_auto.txt" --carry || exit 1
 
 echo
 echo "===== 결과 비교 (빨강 = 원본, 초록 = 개선) ====="
-git --no-pager diff --no-index --word-diff=color \
-    "${abase}_result_none.txt" "${base}_result_auto_carry.txt"
+python compare.py "${abase}_result_none.txt" "${base}_result_auto_carry.txt" "${base}_hint_auto.txt"
 
 echo
 echo "자막 파일: ${abase}_result_none.srt (원본), ${base}_result_auto_carry.srt (개선)"

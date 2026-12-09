@@ -67,7 +67,7 @@ def changes(before, after, terms):
         old, new = " ".join(bw[i1:i2]), " ".join(aw[j1:j2])
         if squash(old) == squash(new):  # 띄어쓰기만 다르면 건너뜀
             continue
-        if len(old) > 40 or len(new) > 40:  # 너무 긴 덩어리는 건너뜀
+        if len(bw[i1:i2]) > 3 or len(aw[j1:j2]) > 3:  # 여러 단어가 한꺼번에 바뀐 덩어리는 건너뜀
             continue
         if keys and not any(k in squash(new) and k not in squash(old) for k in keys):
             continue  # 힌트 용어로 고쳐진 것만 보여줌

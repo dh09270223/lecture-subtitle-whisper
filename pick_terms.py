@@ -17,7 +17,10 @@ import sys
 import random
 from collections import Counter
 
-import fitz  # PyMuPDF: PDF에서 글자를 꺼내는 라이브러리
+try:
+    import pymupdf as fitz  # PyMuPDF: PDF에서 글자를 꺼내는 라이브러리 (새 버전 이름)
+except ImportError:
+    import fitz  # 예전 버전 PyMuPDF
 from whisper.tokenizer import get_tokenizer
 
 # Whisper 힌트는 최대 약 223토큰까지만 들어가요. 여유 있게 200으로 잡아요.

@@ -64,11 +64,12 @@ def main():
     print(f"모델({MODEL_SIZE}) 불러오는 중...")
     model = whisper.load_model(MODEL_SIZE)
 
-    print("받아쓰는 중... (녹음 길이의 절반 정도 걸려요)")
+    print("받아쓰는 중... 받아쓴 문장이 아래에 한 줄씩 나와요")
     start = time.time()
     result = model.transcribe(audio, language="ko", fp16=False,
                               initial_prompt=prompt,
-                              carry_initial_prompt=carry)
+                              carry_initial_prompt=carry,
+                              verbose=True)  # 받아쓴 문장을 시간과 함께 바로바로 화면에 보여줌
     print(f"끝! 걸린 시간: {int(time.time() - start)}초")
 
     # 자막 파일 (.srt)

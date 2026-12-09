@@ -232,8 +232,8 @@ def main():
             f.write(PREFIX + ", ".join(words))
         print(f"[저장] {out}  ({len(words)}개 용어)")
 
-    print("\n점수 상위 30개:")
-    for i, w in enumerate(ranked[:30], 1):
+    print("\n점수 상위 10개:")
+    for i, w in enumerate(ranked[:10], 1):
         print(f"{i:2d}. {w}  (점수 {scores[w]:.0f})")
 
     # 전체 점수표 저장

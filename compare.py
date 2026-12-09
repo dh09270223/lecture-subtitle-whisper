@@ -7,7 +7,8 @@ compare.py
 
 보여주는 것:
     1) 힌트 용어가 원본/개선 결과에 각각 몇 번 나왔는지 (차이가 있는 것만)
-    2) 실제로 바뀐 부분 예시 (띄어쓰기만 다른 것은 뺌)
+    2) PDF 용어로 고쳐진 부분 (띄어쓰기만 다른 것은 뺌)
+    3) 고쳐진 곳 앞뒤 문맥까지 원본/개선 대본 비교
 """
 import difflib
 import re
@@ -59,6 +60,7 @@ def changes(before, after, terms):
     bw, aw = before.split(), after.split()
     sm = difflib.SequenceMatcher(None, bw, aw, autojunk=False)
     shown = 0
+    found = []
     keys = [squash(t) for t in terms]
     print(f"{BOLD}[2] PDF 용어로 고쳐진 부분 (원본 → 개선){END}")
     for op, i1, i2, j1, j2 in sm.get_opcodes():
@@ -71,13 +73,45 @@ def changes(before, after, terms):
             continue
         if keys and not any(k in squash(new) and k not in squash(old) for k in keys):
             continue  # 힌트 용어로 고쳐진 것만 보여줌
-        print(f"    {RED}{old}{END}  →  {GREEN}{new}{END}")
-        shown += 1
-        if shown >= MAX_EXAMPLES:
-            break
+        found.append((i1, i2, j1, j2))
+        if shown < MAX_EXAMPLES:
+            print(f"    {RED}{old}{END}  →  {GREEN}{new}{END}")
+            shown += 1
     if shown == 0:
         print("    (바뀐 부분이 없어요)")
     print()
+    return bw, aw, found
+
+
+def paint(words, start, end, spans, color):
+    """start~end 구간의 단어를 이어 붙이고, 고쳐진 부분(spans)만 색칠해요."""
+    out = []
+    for k in range(start, end):
+        w = words[k]
+        if any(s <= k < e for s, e in spans):
+            w = f"{color}{BOLD}{w}{END}"
+        out.append(w)
+    return " ".join(out)
+
+
+def script_compare(bw, aw, found, context=8, max_blocks=3):
+    """고쳐진 곳 앞뒤 문맥까지 원본/개선 대본을 위아래로 보여줘요."""
+    if not found:
+        return
+    # 가까이 붙어 있는 고침은 한 덩어리로 묶음
+    groups = [[found[0]]]
+    for f in found[1:]:
+        if f[2] - groups[-1][-1][3] <= context * 2:
+            groups[-1].append(f)
+        else:
+            groups.append([f])
+    print(f"{BOLD}[3] 대본 비교 (고쳐진 곳 앞뒤 문장){END}")
+    for g in groups[:max_blocks]:
+        bs, be = max(0, g[0][0] - context), min(len(bw), g[-1][1] + context)
+        as_, ae = max(0, g[0][2] - context), min(len(aw), g[-1][3] + context)
+        print(f"    원본: ... {paint(bw, bs, be, [(f[0], f[1]) for f in g], RED)} ...")
+        print(f"    개선: ... {paint(aw, as_, ae, [(f[2], f[3]) for f in g], GREEN)} ...")
+        print()
 
 
 def main():
@@ -88,7 +122,8 @@ def main():
     terms = read_terms(sys.argv[3]) if len(sys.argv) >= 4 else []
     if terms:
         term_table(before, after, terms)
-    changes(before, after, terms)
+    bw, aw, found = changes(before, after, terms)
+    script_compare(bw, aw, found)
 
 
 if __name__ == "__main__":
